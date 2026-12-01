@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Glass Player</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--glass:rgba(255,255,255,.14);--edge:rgba(255,255,255,.35);--txt:#fff;--dim:rgba(255,255,255,.65)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:-apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif;color:var(--txt);overflow:hidden;
+background:rgba(10,14,40,.25);display:flex;padding:0}
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden}
+.bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.85;animation:f 18s ease-in-out infinite alternate}
+.bg i:nth-child(1){width:55vmax;height:55vmax;background:#ff5f9e;left:-15%;top:-20%}
+.bg i:nth-child(2){width:50vmax;height:50vmax;background:#4f7cff;right:-15%;top:10%;animation-delay:-6s}
+.bg i:nth-child(3){width:45vmax;height:45vmax;background:#2de2c0;left:25%;bottom:-25%;animation-delay:-11s}
+@keyframes f{to{transform:translate(8vmax,-6vmax) scale(1.15)}}
+.win{position:relative;z-index:1;width:100%;height:100%;display:flex;flex-direction:column;border-radius:0;
+background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.06));
+backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);
+border:1px solid var(--edge);box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.1);overflow:hidden;transition:width .3s}
+.win.mini .body{display:none}
+.win.big{width:min(900px,100%);height:100%}
+.bar{display:flex;align-items:center;gap:8px;padding:14px 16px}
+.dot{width:13px;height:13px;border-radius:50%;border:0;padding:0;cursor:pointer;position:relative;box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -1px 2px rgba(0,0,0,.25),0 1px 3px rgba(0,0,0,.3)}
+.r{background:radial-gradient(circle at 35% 30%,#ff8a80,#ff3b30)}
+.y{background:radial-gradient(circle at 35% 30%,#ffe27a,#ffbd2e)}
+.g{background:radial-gradient(circle at 35% 30%,#8cf59a,#28c840)}
+.bar:hover .dot::after{content:attr(data-i);position:absolute;inset:0;font-size:9px;line-height:13px;text-align:center;color:rgba(0,0,0,.55);font-weight:700}
+.ttl{flex:1;text-align:center;font-size:13px;color:var(--dim);margin-right:50px;letter-spacing:.3px}
+.body{display:flex;flex-direction:column;gap:14px;padding:4px 18px 18px;min-height:0;flex:1}
+.stage{aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:rgba(0,0,0,.25);border:1px solid var(--edge);display:flex;align-items:center;justify-content:center;position:relative}
+.stage iframe{width:100%;height:100%;border:0}
+.art{text-align:center;padding:10px}
+.art b{display:block;font-size:20px;margin-bottom:6px}
+.art span{color:var(--dim);font-size:13px}
+.eq{display:flex;gap:4px;height:34px;align-items:flex-end;justify-content:center;margin-bottom:12px}
+.eq u{width:6px;border-radius:3px;background:linear-gradient(#fff,rgba(255,255,255,.3));height:8px;animation:e 1s ease-in-out infinite alternate;animation-play-state:paused}
+.playing .eq u{animation-play-state:running}
+.eq u:nth-child(2n){animation-delay:-.4s}.eq u:nth-child(3n){animation-delay:-.7s}.eq u:nth-child(5n){animation-delay:-.2s}
+@keyframes e{to{height:34px}}
+.seek{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.25);outline:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radius:50%;background:#fff}
+.ctl{display:flex;align-items:center;justify-content:center;gap:14px}
+.btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:var(--glass);color:#fff;cursor:pointer;display:grid;place-items:center;
+backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.4);transition:transform .15s,background .2s}
+.btn:hover{background:rgba(255,255,255,.28);transform:scale(1.07)}.btn:active{transform:scale(.95)}
+.btn.main{width:58px;height:58px}.btn.on{background:rgba(255,255,255,.35)}
+.btn svg{width:20px;height:20px;fill:currentColor}
+.vol{width:80px;flex:none}
+.add{display:flex;gap:8px}
+.add input[type=text]{flex:1;min-width:0;padding:11px 14px;border-radius:14px;border:1px solid var(--edge);background:rgba(255,255,255,.1);color:#fff;font-size:14px;outline:0}
+.add input::placeholder{color:var(--dim)}
+.pill{padding:0 16px;border-radius:14px;border:1px solid var(--edge);background:var(--glass);color:#fff;cursor:pointer;font-size:13px;white-space:nowrap}
+.pill:hover{background:rgba(255,255,255,.28)}
+.list{flex:1;min-height:90px;max-height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.big .list{max-height:none}
+.it{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.08);cursor:pointer;font-size:14px}
+.it:hover{background:rgba(255,255,255,.18)}.it.cur{background:rgba(255,255,255,.26);border:1px solid var(--edge)}
+.tag{font-size:10px;padding:2px 7px;border-radius:8px;background:rgba(255,255,255,.2);text-transform:uppercase;letter-spacing:.5px}
+.it span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it button{background:none;border:0;color:var(--dim);cursor:pointer;font-size:16px}
+.empty{color:var(--dim);text-align:center;font-size:13px;padding:18px}
+.note{font-size:11px;color:var(--dim);text-align:center}
+.drop .stage{outline:2px dashed #fff}
+[hidden]{display:none!important}.list{max-height:none!important}.stage{max-height:42vh}.bar{-webkit-app-region:drag}.bar .dot{-webkit-app-region:no-drag}.bg i{opacity:.45}
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i><i></i></div>
+<div class="win" id="win">
+ <div class="bar">
+  <button class="dot r" data-i="×" id="bR" title="Zamknij"></button>
+  <button class="dot y" data-i="−" id="bY" title="Minimalizuj"></button>
+  <button class="dot g" data-i="+" id="bG" title="Powiększ"></button>
+  <div class="ttl" id="ttl">Glass Player</div>
+ </div>
+ <div class="body">
+  <div class="stage" id="stage"></div>
+  <div class="seek"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0"><span id="dur">0:00</span></div>
+  <div class="ctl">
+   <button class="btn" id="shuf" title="Losowo"><svg viewBox="0 0 24 24"><path d="M17 3l4 4-4 4V8h-2.6L7.6 17H3v-2h3.6l6.8-9H17V3zM3 7h4.6l2.2 3-1.2 1.6L6.6 9H3V7zm14 6l4 4-4 4v-3h-2.6l-2-2.7 1.2-1.6 1.4 1.9H17v-2z"/></svg></button>
+   <button class="btn" id="prev"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6L18 18V6z"/></svg></button>
+   <button class="btn main" id="pp"><svg viewBox="0 0 24 24" id="ppi"><path d="M8 5v14l11-7z"/></svg></button>
+   <button class="btn" id="next"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+   <input type="range" class="vol" id="vol" min="0" max="100" value="80" title="Głośność">
+  </div>
+  <div class="add">
+   <input type="text" id="url" placeholder="Link (YouTube/Spotify/SC) albo fraza do SoundCloud">
+   <button class="pill" id="addb">Dodaj</button>
+   <button class="pill" id="filb">Pliki</button><button class="pill" id="setb" title="Ustawienia SoundCloud">⚙</button>
+   <input type="file" id="fil" accept="audio/*" multiple hidden>
+  </div>
+  <div class="add" id="setp" hidden><input type="text" id="cid" placeholder="SoundCloud client_id"><input type="text" id="csec" placeholder="client_secret"><button class="pill" id="sevb">Zapisz</button></div>
+  <div class="list" id="list"></div>
+  <div class="note">Linki odtwarzają się przez oficjalne odtwarzacze serwisów. Pliki lokalne: przeciągnij tutaj.</div>
+ </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const audio=new Audio();audio.volume=.8;
+let q=[],idx=-1,playing=false,shuffle=false,frame=null;
+
+const ICON={play:'<path d="M8 5v14l11-7z"/>',pause:'<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>'};
+const isA=t=>t.type==='local'||t.type==='scapi';
+const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
+
+function parse(u){
+  u=u.trim();let m;
+  if((m=u.match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([\w-]{11})/)))
+    return{type:'yt',title:'YouTube · '+m[1],src:'https://www.youtube-nocookie.com/embed/'+m[1]+'?enablejsapi=1&autoplay=1&rel=0'};
+  if((m=u.match(/[?&]list=([\w-]+)/))&&/youtu/.test(u))
+    return{type:'yt',title:'YouTube playlista',src:'https://www.youtube-nocookie.com/embed/videoseries?list='+m[1]+'&enablejsapi=1&autoplay=1'};
+  if(/soundcloud\.com\//.test(u))
+    return{type:'sc',title:'SoundCloud · '+u.split('soundcloud.com/')[1].split('?')[0].replace(/\//g,' / '),src:'https://w.soundcloud.com/player/?url='+encodeURIComponent(u)+'&auto_play=true&visual=true&color=%23ffffff'};
+  if((m=u.match(/open\.spotify\.com\/(?:intl-\w+\/)?(track|album|playlist|episode)\/(\w+)/)))
+    return{type:'sp',title:'Spotify · '+m[1],src:'https://open.spotify.com/embed/'+m[1]+'/'+m[2]};
+  return null;
+}
+
+function render(){
+  const L=$('list');
+  if(!q.length){L.innerHTML='<div class="empty">Kolejka jest pusta. Dodaj link albo pliki ✦</div>';return}
+  L.innerHTML='';
+  q.forEach((t,i)=>{
+    const d=document.createElement('div');d.className='it'+(i===idx?' cur':'');
+    d.innerHTML='<span class="tag">'+t.type+'</span><span></span><button title="Usuń">✕</button>';
+    d.children[1].textContent=t.title;
+    d.onclick=()=>play(i);
+    d.children[2].onclick=e=>{e.stopPropagation();q.splice(i,1);if(i<idx)idx--;else if(i===idx){stop();idx=-1}render()};
+    L.appendChild(d);
+  });
+}
+function stage(html){const s=$('stage');s.innerHTML='';if(html)s.appendChild(html)}
+function art(t){
+  const d=document.createElement('div');d.className='art';
+  d.innerHTML='<div class="eq">'+'<u></u>'.repeat(14)+'</div><b></b><span></span>';
+  d.querySelector('b').textContent=t?t.title:'Nic nie gra';
+  d.querySelector('span').textContent=t?(t&&t.type==='scapi'?'SoundCloud':'Plik lokalny'):'Dodaj coś do kolejki';
+  return d;
+}
+function stop(){audio.pause();frame=null;setPlaying(false);stage(art());$('ttl').textContent='Glass Player'}
+function setPlaying(v){playing=v;$('ppi').innerHTML=v?ICON.pause:ICON.play;$('stage').classList.toggle('playing',v);document.body.classList.toggle('playing',v)}
+
+function play(i){
+  if(i<0||i>=q.length)return;
+  idx=i;const t=q[i];audio.pause();frame=null;
+  $('ttl').textContent=t.title;
+  if(isA(t)){
+    stage(art(t));setPlaying(true);
+    (t.type==='scapi'?api.scStream(t.id).then(u=>{audio.src=u}):Promise.resolve(audio.src=t.src)).then(()=>audio.play()).catch(e=>{$('ttl').textContent='Błąd: '+e.message;setPlaying(false)});
+  }else{
+    const f=document.createElement('iframe');f.src=t.src;f.allow='autoplay; encrypted-media; fullscreen';
+    f.referrerPolicy='strict-origin-when-cross-origin';stage(f);frame=f;setPlaying(true);
+    $('seek').value=0;$('cur').textContent='0:00';$('dur').textContent='–';
+  }
+  render();
+}
+function cmd(on){
+  if(!frame)return;const w=frame.contentWindow,t=q[idx];
+  if(t.type==='yt')w.postMessage(JSON.stringify({event:'command',func:on?'playVideo':'pauseVideo',args:''}),'*');
+  if(t.type==='sc')w.postMessage(JSON.stringify({method:on?'play':'pause'}),'*');
+}
+function toggle(){
+  if(idx<0){if(q.length)play(0);return}
+  if(isA(q[idx])){playing?audio.pause():audio.play()}else{cmd(!playing);setPlaying(!playing)}
+}
+function step(d){
+  if(!q.length)return;
+  let n=shuffle?Math.floor(Math.random()*q.length):(idx+d+q.length)%q.length;
+  play(n);
+}
+function add(u){
+  const t=parse(u);
+  if(!t){search(u);return}
+  q.push(t);$('url').value='';$('url').placeholder='Link (YouTube/Spotify/SC) albo fraza do SoundCloud';
+  if(idx<0)play(q.length-1);else render();
+}
+async function search(s){
+  if(!s.trim())return;const L=$('list');L.innerHTML='<div class="empty">Szukam w SoundCloud…</div>';
+  try{const r=await api.scSearch(s);L.innerHTML='';
+    r.forEach(x=>{const d=document.createElement('div');d.className='it';d.innerHTML='<span class="tag">sc</span><span></span>';
+      d.children[1].textContent=x.user+' – '+x.title;
+      d.onclick=()=>{q.push({type:'scapi',id:x.id,title:x.user+' – '+x.title});play(q.length-1)};L.appendChild(d)});
+    if(!r.length)L.innerHTML='<div class="empty">Brak wyników</div>';
+  }catch(e){L.innerHTML='<div class="empty"></div>';L.firstChild.textContent=e.message}
+}
+function addFiles(fs){
+  [...fs].filter(f=>f.type.startsWith('audio')).forEach(f=>q.push({type:'local',title:f.name.replace(/\.[^.]+$/,''),src:URL.createObjectURL(f)}));
+  if(idx<0&&q.length)play(0);else render();
+}
+
+audio.onplay=()=>setPlaying(true);
+audio.onpause=()=>{if(q[idx]&&isA(q[idx]))setPlaying(false)};
+audio.onended=()=>step(1);
+audio.ontimeupdate=()=>{if(audio.duration){$('seek').value=audio.currentTime/audio.duration*1000;$('cur').textContent=fmt(audio.currentTime);$('dur').textContent=fmt(audio.duration)}};
+$('seek').oninput=e=>{if(idx>=0&&isA(q[idx])&&audio.duration)audio.currentTime=e.target.value/1000*audio.duration};
+$('vol').oninput=e=>{audio.volume=e.target.value/100;
+  if(frame&&q[idx].type==='sc')frame.contentWindow.postMessage(JSON.stringify({method:'setVolume',value:e.target.value}),'*')};
+$('pp').onclick=toggle;$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
+$('shuf').onclick=()=>{shuffle=!shuffle;$('shuf').classList.toggle('on',shuffle)};
+$('addb').onclick=()=>add($('url').value);
+$('url').onkeydown=e=>{if(e.key==='Enter')add($('url').value)};
+$('filb').onclick=()=>$('fil').click();$('fil').onchange=e=>addFiles(e.target.files);
+$('bR').onclick=()=>api.close();$('bY').onclick=()=>api.minimize();$('bG').onclick=()=>api.maximize();
+$('setb').onclick=()=>$('setp').hidden=!$('setp').hidden;
+$('sevb').onclick=()=>{api.setCfg({id:$('cid').value.trim(),secret:$('csec').value.trim()});$('setp').hidden=true;render()};
+api.getCfg().then(c=>{$('cid').value=c.id||'';$('csec').value=c.secret||''});
+['dragover','dragenter'].forEach(n=>document.addEventListener(n,e=>{e.preventDefault();document.body.classList.add('drop')}));
+['dragleave','drop'].forEach(n=>document.addEventListener(n,e=>{e.preventDefault();document.body.classList.remove('drop')}));
+document.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type==='text')return;if(e.code==='Space'){e.preventDefault();toggle()}});
+stop();render();
+</script>
+</body>
+</html>
