@@ -1,0 +1,14 @@
+{
+  "name": "glass-player",
+  "version": "1.0.0",
+  "description": "Liquid glass music player",
+  "main": "main.js",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win --publish never" },
+  "devDependencies": { "electron": "^33.2.0", "electron-builder": "^25.1.8" },
+  "build": {
+    "appId": "pl.glassplayer.app",
+    "productName": "Glass Player",
+    "files": ["main.js", "preload.js", "renderer/**/*"],
+    "win": { "target": ["nsis", "portable"] }
+  }
+}
